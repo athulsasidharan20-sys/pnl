@@ -1,4 +1,5 @@
 // Shared UI, Navigation, Theme, Toast, and Storage Helpers
+import { signOut } from './auth.js';
 import { MAX_UPLOAD_BYTES, ALLOWED_IMAGE_TYPES } from './config.js';
 import { supabase } from './supabase.js';
 
@@ -70,7 +71,7 @@ export function escapeHtml(str) {
     .replace(/'/g, '&#039;');
 }
 
-export function renderLayout(activeHref) {
+export function renderLayout(activeHref, userEmail = '') {
   initTheme();
   const sidebar = document.getElementById('app-sidebar');
   const mobileNav = document.getElementById('mobile-nav');
@@ -108,10 +109,14 @@ export function renderLayout(activeHref) {
       ${navLinksHtml}
     </nav>
     <div class="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+      <div class="px-3 py-1.5 text-xs text-slate-500 dark:text-slate-400 truncate nav-label">${escapeHtml(userEmail)}</div>
       <div class="flex items-center gap-2">
         <button id="theme-toggle-btn" class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
           <i data-lucide="sun-moon" class="w-4 h-4"></i>
           <span class="nav-label">Theme</span>
+        </button>
+        <button id="logout-btn" class="flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors" title="Sign Out">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
@@ -146,6 +151,9 @@ export function renderLayout(activeHref) {
             </div>
             <nav class="space-y-1">${navLinksHtml}</nav>
           </div>
+          <button id="mobile-logout-btn" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400">
+            <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+          </button>
         </div>
       </div>
     `;
@@ -157,12 +165,14 @@ export function renderLayout(activeHref) {
       document.getElementById('mobile-drawer')?.classList.add('hidden');
     });
     document.getElementById('mobile-theme-btn')?.addEventListener('click', toggleTheme);
+    document.getElementById('mobile-logout-btn')?.addEventListener('click', signOut);
   }
 
   document.getElementById('collapse-sidebar-btn')?.addEventListener('click', () => {
     sidebar.classList.toggle('sidebar-collapsed');
   });
   document.getElementById('theme-toggle-btn')?.addEventListener('click', toggleTheme);
+  document.getElementById('logout-btn')?.addEventListener('click', signOut);
 
   if (window.lucide) {
     window.lucide.createIcons();

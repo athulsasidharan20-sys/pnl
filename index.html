@@ -4,12 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TradeTrack — Personal Trading Journal</title>
-  <meta http-equiv="refresh" content="0; url=dashboard.html" />
-  <script>
-    window.location.replace('dashboard.html');
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 flex items-center justify-center min-h-screen">
-  <p>Redirecting to <a href="dashboard.html" style="color:#3b82f6;text-decoration:underline;">Dashboard</a>...</p>
+  <script type="module">
+    import { getSession, AUTHORIZED_EMAIL } from './js/auth.js';
+    try {
+      const session = await getSession();
+      if (session && session.user?.email?.toLowerCase() === AUTHORIZED_EMAIL) {
+        window.location.replace('dashboard.html');
+      } else {
+        window.location.replace('login.html');
+      }
+    } catch {
+      window.location.replace('login.html');
+    }
+  </script>
 </body>
 </html>

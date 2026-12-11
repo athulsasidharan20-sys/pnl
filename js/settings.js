@@ -1,10 +1,14 @@
+import { requireAuth } from './auth.js';
 import { supabase } from './supabase.js';
 import { renderLayout, showToast, applyTheme } from './common.js';
 
+let currentUser = null;
 let settingsId = null;
 
 async function init() {
-  renderLayout('settings.html');
+  currentUser = await requireAuth();
+  if (!currentUser) return;
+  renderLayout('settings.html', currentUser.email);
   setupEvents();
   await loadSettings();
 }
@@ -30,6 +34,7 @@ function setupEvents() {
   document.getElementById('discipline-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const payload = {
+      user_id: currentUser.id,
       max_trades_per_day: document.getElementById('d-max-trades').value ? Number(document.getElementById('d-max-trades').value) : null,
       max_daily_loss: document.getElementById('d-max-loss').value ? Number(document.getElementById('d-max-loss').value) : null,
       daily_profit_target: document.getElementById('d-profit-target').value ? Number(document.getElementById('d-profit-target').value) : null,

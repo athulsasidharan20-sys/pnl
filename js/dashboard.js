@@ -1,13 +1,17 @@
+import { requireAuth } from './auth.js';
 import { supabase } from './supabase.js';
 import { renderLayout, showToast, escapeHtml } from './common.js';
 import { calculateMetrics, formatCurrency, formatPnl } from './calculations.js';
 
+let currentUser = null;
 let accounts = [];
 let allTrades = [];
 const charts = {};
 
 async function init() {
-  renderLayout('dashboard.html');
+  currentUser = await requireAuth();
+  if (!currentUser) return;
+  renderLayout('dashboard.html', currentUser.email);
   setupEvents();
   await loadData();
 }

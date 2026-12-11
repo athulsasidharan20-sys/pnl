@@ -1,12 +1,16 @@
+import { requireAuth } from './auth.js';
 import { supabase } from './supabase.js';
 import { renderLayout, showToast, escapeHtml } from './common.js';
 import { formatPnl } from './calculations.js';
 
+let currentUser = null;
 let accounts = [];
 let tradesByAccount = new Map();
 
 async function init() {
-  renderLayout('accounts.html');
+  currentUser = await requireAuth();
+  if (!currentUser) return;
+  renderLayout('accounts.html', currentUser.email);
   setupEvents();
   await loadAccounts();
 }
@@ -126,6 +130,7 @@ function setupEvents() {
     e.preventDefault();
     const id = document.getElementById('account-id').value;
     const payload = {
+      user_id: currentUser.id,
       account_name: document.getElementById('account_name').value.trim(),
       firm_name: document.getElementById('firm_name').value.trim() || null,
       account_type: document.getElementById('account_type').value,

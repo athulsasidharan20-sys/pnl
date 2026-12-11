@@ -1,3 +1,4 @@
+import { requireAuth } from './auth.js';
 import { supabase } from './supabase.js';
 import { renderLayout, showToast, escapeHtml } from './common.js';
 import { formatPnl } from './calculations.js';
@@ -10,10 +11,13 @@ const DEFAULT_CHECKLIST = [
   'Reviewed trades after session'
 ];
 
+let currentUser = null;
 let allJournals = [];
 
 async function init() {
-  renderLayout('journal.html');
+  currentUser = await requireAuth();
+  if (!currentUser) return;
+  renderLayout('journal.html', currentUser.email);
 
   const dateInput = document.getElementById('journal-date');
   dateInput.value = new Date().toISOString().slice(0, 10);
@@ -115,6 +119,7 @@ async function saveJournal(e) {
   const checklist = Array.from(document.querySelectorAll('.j-check-item:checked')).map((el) => el.value);
 
   const payload = {
+    user_id: currentUser.id,
     journal_date: journalDate,
     mood: document.getElementById('j-mood').value,
     followed_trading_plan: document.getElementById('j-plan').checked,
@@ -129,7 +134,7 @@ async function saveJournal(e) {
   try {
     const { error } = await supabase
       .from('daily_journals')
-      .upsert(payload, { onConflict: 'journal_date' });
+      .upsert(payload, { onConflict: 'user_id,journal_date' });
     if (error) throw error;
     showToast('Journal entry saved.', 'success');
     await loadAllJournals();

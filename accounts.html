@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accounts — TradeTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
+  <div id="mobile-nav" class="lg:hidden"></div>
+  <aside id="app-sidebar" class="hidden lg:flex flex-col w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-screen sticky top-0 transition-all"></aside>
+
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">Trading Accounts</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Manage your Personal, Prop Firm, and Demo accounts</p>
+      </div>
+      <button id="add-account-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors">
+        <i data-lucide="plus" class="w-4 h-4"></i> Add Account
+      </button>
+    </div>
+
+    <div id="accounts-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="col-span-full text-center py-12 text-slate-500">Loading accounts...</div>
+    </div>
+  </main>
+
+  <!-- Account Modal -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 id="modal-title" class="text-lg font-bold">Add Trading Account</h2>
+        <button id="close-modal-btn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="account-form" class="space-y-4">
+        <input type="hidden" id="account-id" />
+        <div>
+          <label for="account_name" class="block text-sm font-medium mb-1">Account Name *</label>
+          <input id="account_name" type="text" required placeholder="e.g. Funded Hive 2K"
+            class="w-full px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm" />
+        </div>
+        <div>
+          <label for="firm_name" class="block text-sm font-medium mb-1">Firm / Broker Name</label>
+          <input id="firm_name" type="text" placeholder="Optional"
+            class="w-full px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="account_type" class="block text-sm font-medium mb-1">Account Type *</label>
+            <select id="account_type" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm">
+              <option value="Personal">Personal</option>
+              <option value="Prop Firm">Prop Firm</option>
+              <option value="Demo">Demo</option>
+            </select>
+          </div>
+          <div>
+            <label for="currency" class="block text-sm font-medium mb-1">Currency *</label>
+            <select id="currency" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm">
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+              <option value="INR">INR</option>
+              <option value="JPY">JPY</option>
+              <option value="AUD">AUD</option>
+              <option value="CAD">CAD</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="starting_balance" class="block text-sm font-medium mb-1">Starting Balance *</label>
+          <input id="starting_balance" type="number" step="0.01" required placeholder="2000.00"
+            class="w-full px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm" />
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium">Cancel</button>
+          <button type="submit" id="save-account-btn" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Save Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/accounts.js"></script>
+</body>
+</html>

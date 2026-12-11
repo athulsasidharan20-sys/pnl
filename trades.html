@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trades — TradeTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
+  <div id="mobile-nav" class="lg:hidden"></div>
+  <aside id="app-sidebar" class="hidden lg:flex flex-col w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-screen sticky top-0 transition-all"></aside>
+
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">Trade History</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Record, filter, and manage your completed trades</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="export-csv-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+        </button>
+        <button id="add-trade-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
+          <i data-lucide="plus" class="w-4 h-4"></i> Add Trade
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+      <input id="filter-symbol" type="text" placeholder="Search symbol..." class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm" />
+      <select id="filter-account" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm">
+        <option value="">All Accounts</option>
+      </select>
+      <select id="filter-direction" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm">
+        <option value="">All Directions</option>
+        <option value="Buy">Buy</option>
+        <option value="Sell">Sell</option>
+      </select>
+      <select id="filter-result" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm">
+        <option value="">All Results</option>
+        <option value="Win">Win</option>
+        <option value="Loss">Loss</option>
+        <option value="Breakeven">Breakeven</option>
+      </select>
+      <input id="filter-date" type="date" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm" />
+      <select id="sort-by" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm">
+        <option value="date_desc">Date (Newest)</option>
+        <option value="date_asc">Date (Oldest)</option>
+        <option value="pnl_desc">P&amp;L (Highest)</option>
+        <option value="pnl_asc">P&amp;L (Lowest)</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+            <tr>
+              <th class="px-4 py-3">Date</th>
+              <th class="px-4 py-3">Pair / Symbol</th>
+              <th class="px-4 py-3">Direction</th>
+              <th class="px-4 py-3">Account</th>
+              <th class="px-4 py-3 text-right">P&amp;L</th>
+              <th class="px-4 py-3">Result</th>
+              <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="trades-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+            <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Loading trades...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="pagination-bar" class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500"></div>
+    </div>
+  </main>
+
+  <!-- Add / Edit Trade Modal (Exact SRS Fields Only) -->
+  <div id="trade-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 id="trade-modal-title" class="text-lg font-bold">Add Trade</h2>
+        <button id="close-trade-modal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="trade-form" class="space-y-4">
+        <input type="hidden" id="trade-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="trade_date" class="block text-sm font-medium mb-1">Trade Date *</label>
+            <input id="trade_date" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm" />
+          </div>
+          <div>
+            <label for="symbol" class="block text-sm font-medium mb-1">Symbol *</label>
+            <input id="symbol" type="text" required placeholder="e.g. XAUUSD" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm uppercase" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="direction" class="block text-sm font-medium mb-1">Direction *</label>
+            <select id="direction" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm">
+              <option value="Buy">Buy</option>
+              <option value="Sell">Sell</option>
+            </select>
+          </div>
+          <div>
+            <label for="pnl" class="block text-sm font-medium mb-1">Net P&amp;L *</label>
+            <input id="pnl" type="number" step="0.01" required placeholder="150.00 or -75.00" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label for="account_id" class="block text-sm font-medium mb-1">Account *</label>
+          <select id="account_id" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"></select>
+        </div>
+        <div>
+          <label for="notes" class="block text-sm font-medium mb-1">Notes</label>
+          <textarea id="notes" rows="3" placeholder="Optional trade notes..." class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"></textarea>
+        </div>
+        <div>
+          <label for="screenshot" class="block text-sm font-medium mb-1">Screenshot (Optional, max 5MB)</label>
+          <input id="screenshot" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-600 dark:file:bg-blue-950 dark:file:text-blue-400" />
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" id="cancel-trade-modal" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium">Cancel</button>
+          <button type="submit" id="save-trade-btn" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Save Trade</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail / Screenshot Modal -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Trade Details</h2>
+        <button id="close-detail-modal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detail-content" class="space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/trades.js"></script>
+</body>
+</html>

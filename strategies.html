@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strategy Library — TradeTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
+  <div id="mobile-nav" class="lg:hidden"></div>
+  <aside id="app-sidebar" class="hidden lg:flex flex-col w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-screen sticky top-0 transition-all"></aside>
+
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">Strategy Library</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Independent trading playbooks &amp; setups</p>
+      </div>
+      <button id="add-strategy-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
+        <i data-lucide="plus" class="w-4 h-4"></i> New Strategy
+      </button>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <input id="search-strategy" type="text" placeholder="Search strategies..." class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm flex-1 min-w-[200px]" />
+      <select id="filter-category" class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+        <option value="">All Categories</option>
+        <option value="ICT">ICT</option>
+        <option value="SMC">SMC</option>
+        <option value="Price Action">Price Action</option>
+        <option value="Liquidity Trading">Liquidity Trading</option>
+        <option value="Custom">Custom</option>
+      </select>
+    </div>
+
+    <div id="strategies-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </main>
+
+  <!-- Strategy Modal -->
+  <div id="strategy-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 id="strategy-modal-title" class="text-lg font-bold">New Strategy</h2>
+        <button id="close-strategy-modal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="strategy-form" class="space-y-3 text-sm">
+        <input type="hidden" id="strategy-id" />
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label for="s-name" class="block font-medium mb-1">Strategy Name *</label>
+            <input id="s-name" type="text" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+          </div>
+          <div>
+            <label for="s-category" class="block font-medium mb-1">Category *</label>
+            <input id="s-category" list="category-list" required value="ICT" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            <datalist id="category-list">
+              <option value="ICT"></option><option value="SMC"></option><option value="Price Action"></option><option value="Liquidity Trading"></option><option value="Custom"></option>
+            </datalist>
+          </div>
+        </div>
+        <div><label class="block font-medium mb-1">Description</label><textarea id="s-desc" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea></div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div><label class="block font-medium mb-1">Market Conditions</label><textarea id="s-market" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea></div>
+          <div><label class="block font-medium mb-1">Entry Conditions</label><textarea id="s-entry" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea></div>
+          <div><label class="block font-medium mb-1">Confirmation</label><textarea id="s-confirm" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea></div>
+          <div><label class="block font-medium mb-1">Exit Conditions</label><textarea id="s-exit" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea></div>
+          <div><label class="block font-medium mb-1">Risk Management</label><textarea id="s-risk" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea></div>
+          <div><label class="block font-medium mb-1">Invalidation Conditions</label><textarea id="s-inval" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea></div>
+        </div>
+        <div><label class="block font-medium mb-1">Additional Notes</label><textarea id="s-notes" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea></div>
+        <div>
+          <label class="block font-medium mb-1">Upload Images (Multiple, max 5MB each)</label>
+          <input id="s-images" type="file" multiple accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-slate-500" />
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" id="cancel-strategy-modal" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">Save Strategy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/strategies.js"></script>
+</body>
+</html>

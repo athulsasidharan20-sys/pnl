@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Journal — TradeTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
+  <div id="mobile-nav" class="lg:hidden"></div>
+  <aside id="app-sidebar" class="hidden lg:flex flex-col w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-screen sticky top-0 transition-all"></aside>
+
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">Daily Trading Journal</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Document psychology, discipline, and daily reflections</p>
+      </div>
+      <input id="journal-date" type="date" class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium" />
+    </div>
+
+    <!-- Auto-calculated Daily Stats -->
+    <div id="daily-auto-stats" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+
+    <!-- Journal Form -->
+    <form id="journal-form" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4 shadow-sm text-sm">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label for="j-mood" class="block font-medium mb-1">Mood</label>
+          <select id="j-mood" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+            <option value="Focused">Focused</option>
+            <option value="Confident">Confident</option>
+            <option value="Fearful">Fearful</option>
+            <option value="Impatient">Impatient</option>
+            <option value="Frustrated">Frustrated</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-3 pt-6">
+          <input id="j-plan" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600" />
+          <label for="j-plan" class="font-medium">Followed Trading Plan</label>
+        </div>
+      </div>
+
+      <div>
+        <label for="j-reflection" class="block font-medium mb-1">Daily Reflection</label>
+        <textarea id="j-reflection" rows="3" placeholder="How was your session today?" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label for="j-well" class="block font-medium mb-1">What Went Well</label>
+          <textarea id="j-well" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea>
+        </div>
+        <div>
+          <label for="j-wrong" class="block font-medium mb-1">What Went Wrong</label>
+          <textarea id="j-wrong" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea>
+        </div>
+        <div>
+          <label for="j-mistakes" class="block font-medium mb-1">Mistakes</label>
+          <textarea id="j-mistakes" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea>
+        </div>
+        <div>
+          <label for="j-improvements" class="block font-medium mb-1">Improvements</label>
+          <textarea id="j-improvements" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"></textarea>
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-medium mb-2">Discipline Checklist</label>
+        <div id="checklist-container" class="grid sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button type="submit" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">Save Journal Entry</button>
+      </div>
+    </form>
+
+    <!-- Previous Entries -->
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+      <h3 class="font-bold text-base">Recent Journal Entries</h3>
+      <div id="journal-history" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></div>
+    </div>
+  </main>
+
+  <script type="module" src="js/journal.js"></script>
+</body>
+</html>

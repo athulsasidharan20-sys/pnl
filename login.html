@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — TradeTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex items-center justify-center p-4">
+  <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-8 space-y-6">
+    <div class="text-center space-y-2">
+      <a href="index.html" class="inline-flex items-center gap-2 font-bold text-xl">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+        </div>
+        <span>TradeTrack</span>
+      </a>
+      <h1 class="text-2xl font-bold pt-2">Welcome back</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Sign in to access your trading journal</p>
+    </div>
+
+    <form id="login-form" class="space-y-4">
+      <div>
+        <label for="email" class="block text-sm font-medium mb-1">Email</label>
+        <input id="email" type="email" required autocomplete="email" placeholder="you@example.com"
+          class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label for="password" class="block text-sm font-medium">Password</label>
+          <button type="button" id="forgot-password-btn" class="text-xs text-blue-600 hover:underline">Forgot password?</button>
+        </div>
+        <input id="password" type="password" required autocomplete="current-password" placeholder="••••••••"
+          class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+      </div>
+
+      <div id="auth-error" class="hidden p-3 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-sm"></div>
+      <div id="auth-success" class="hidden p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 text-sm"></div>
+
+      <button type="submit" id="submit-btn"
+        class="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors">
+        Sign In
+      </button>
+    </form>
+
+    <p class="text-center text-sm text-slate-500 dark:text-slate-400">
+      Don't have an account? <a href="signup.html" class="text-blue-600 font-medium hover:underline">Sign up</a>
+    </p>
+  </div>
+
+  <script type="module">
+    import { initTheme } from './js/common.js';
+    import { signIn, resetPassword, redirectIfAuthenticated } from './js/auth.js';
+
+    initTheme();
+    if (window.lucide) window.lucide.createIcons();
+    redirectIfAuthenticated('dashboard.html');
+
+    const form = document.getElementById('login-form');
+    const errorBox = document.getElementById('auth-error');
+    const successBox = document.getElementById('auth-success');
+    const submitBtn = document.getElementById('submit-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.add('hidden');
+      successBox.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+
+      try {
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        await signIn(email, password);
+        window.location.replace('dashboard.html');
+      } catch (err) {
+        errorBox.textContent = err.message || 'Invalid email or password.';
+        errorBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In';
+      }
+    });
+
+    document.getElementById('forgot-password-btn').addEventListener('click', async () => {
+      errorBox.classList.add('hidden');
+      successBox.classList.add('hidden');
+      const email = document.getElementById('email').value.trim();
+      if (!email) {
+        errorBox.textContent = 'Please enter your email address first.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+      try {
+        await resetPassword(email);
+        successBox.textContent = 'Password reset email sent. Check your inbox.';
+        successBox.classList.remove('hidden');
+      } catch (err) {
+        errorBox.textContent = err.message || 'Failed to send reset email.';
+        errorBox.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

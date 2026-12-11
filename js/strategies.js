@@ -4,6 +4,7 @@ import { renderLayout, showToast, escapeHtml, validateImageFile } from './common
 
 let currentUser = null;
 let strategies = [];
+let selectedStrategyId = null;
 
 async function init() {
   currentUser = await requireAuth();
@@ -18,7 +19,7 @@ async function loadStrategies() {
     const { data, error } = await supabase
       .from('strategies')
       .select('*, strategy_images(id, image_path)')
-      .order('updated_at', { ascending: false });
+      .order('created_at', { ascending: true });
     if (error) throw error;
     strategies = data || [];
     renderStrategies();
@@ -36,6 +37,29 @@ function renderStrategies() {
     if (q && !s.name.toLowerCase().includes(q) && !(s.description || '').toLowerCase().includes(q)) return false;
     if (cat && s.category !== cat) return false;
     return true;
+  });
+
+  const iconList = document.getElementById('strategies-icon-list');
+  iconList.innerHTML = filtered.map((s) => {
+    const isSel = s.id === selectedStrategyId;
+    const cls = isSel
+      ? 'bg-[#1E5ABC] text-white border-[#1E5ABC]'
+      : 'bg-[#151C2E] text-slate-300 border-slate-700 hover:border-[#1E5ABC]';
+    return `
+      <button type="button" data-icon-id="${s.id}" title="${escapeHtml(s.name)}"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${cls}">
+        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+        <span class="max-w-[120px] truncate">${escapeHtml(s.name)}</span>
+      </button>
+    `;
+  }).join('');
+
+  iconList.querySelectorAll('[data-icon-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedStrategyId = btn.dataset.iconId;
+      renderStrategies();
+      openModal(strategies.find((s) => s.id === selectedStrategyId));
+    });
   });
 
   if (filtered.length === 0) {

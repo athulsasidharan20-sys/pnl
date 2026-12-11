@@ -73,9 +73,19 @@ function renderAnalytics() {
     type: 'line',
     data: {
       labels: m.equityCurve.map((p) => p.date),
-      datasets: [{ label: 'Equity', data: m.equityCurve.map((p) => p.equity), borderColor: '#2563eb', fill: true, backgroundColor: 'rgba(37,99,235,0.1)' }]
+      datasets: [{
+        label: 'Cumulative P&L',
+        data: m.equityCurve.map((p) => p.equity),
+        borderColor: '#1E5ABC',
+        fill: true,
+        backgroundColor: 'rgba(30,90,188,0.12)',
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        tension: 0.2
+      }]
     },
-    options: { responsive: true, maintainAspectRatio: false }
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false } }
   });
 
   const symMap = new Map();

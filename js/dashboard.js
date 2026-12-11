@@ -123,13 +123,56 @@ function renderCards(m, currency) {
   `).join('');
 }
 
+const crosshairPlugin = {
+  id: 'tradetrackCrosshair',
+  afterDatasetsDraw(chart) {
+    const active = chart.tooltip?.getActiveElements?.();
+    if (!active || active.length === 0) return;
+    const x = active[0].element.x;
+    const { top, bottom } = chart.chartArea;
+    const ctx = chart.ctx;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x, top);
+    ctx.lineTo(x, bottom);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(156, 163, 175, 0.45)';
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.restore();
+  }
+};
+
 function renderChart(id, type, data, options = {}) {
   if (charts[id]) charts[id].destroy();
   const ctx = document.getElementById(id).getContext('2d');
+  const isLine = type === 'line';
   charts[id] = new Chart(ctx, {
     type,
     data,
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: type === 'doughnut' } }, ...options }
+    plugins: isLine ? [crosshairPlugin] : [],
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: isLine ? { mode: 'index', intersect: false } : { mode: 'nearest', intersect: true },
+      plugins: {
+        legend: { display: type === 'doughnut' },
+        tooltip: {
+          backgroundColor: '#0B1020',
+          titleColor: '#9CA3AF',
+          bodyColor: '#FFFFFF',
+          borderColor: '#1e293b',
+          borderWidth: 1,
+          padding: 8,
+          displayColors: false
+        }
+      },
+      scales: type === 'doughnut' ? {} : {
+        x: { grid: { color: 'rgba(148, 163, 184, 0.08)' }, ticks: { color: '#9CA3AF', maxTicksLimit: 8 } },
+        y: { grid: { color: 'rgba(148, 163, 184, 0.1)' }, ticks: { color: '#9CA3AF' } }
+      },
+      ...options
+    }
   });
 }
 
@@ -147,12 +190,38 @@ function renderCharts(m, trades) {
 
   renderChart('chart-equity', 'line', {
     labels: m.equityCurve.map((p) => p.date),
-    datasets: [{ label: 'Cumulative P&L', data: m.equityCurve.map((p) => p.equity), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.1)', fill: true, tension: 0.25 }]
+    datasets: [{
+      label: 'Cumulative P&L',
+      data: m.equityCurve.map((p) => p.equity),
+      borderColor: '#1E5ABC',
+      backgroundColor: 'rgba(30,90,188,0.12)',
+      borderWidth: 2,
+      pointRadius: 0,
+      pointHoverRadius: 4,
+      pointHoverBackgroundColor: '#1E5ABC',
+      pointHoverBorderColor: '#FFFFFF',
+      pointHoverBorderWidth: 1.5,
+      fill: true,
+      tension: 0.2
+    }]
   });
 
   renderChart('chart-drawdown', 'line', {
     labels: m.drawdownCurve.map((p) => p.date),
-    datasets: [{ label: 'Drawdown', data: m.drawdownCurve.map((p) => p.drawdown), borderColor: '#e11d48', backgroundColor: 'rgba(225,29,72,0.1)', fill: true, tension: 0.25 }]
+    datasets: [{
+      label: 'Drawdown',
+      data: m.drawdownCurve.map((p) => p.drawdown),
+      borderColor: '#e11d48',
+      backgroundColor: 'rgba(225,29,72,0.12)',
+      borderWidth: 2,
+      pointRadius: 0,
+      pointHoverRadius: 4,
+      pointHoverBackgroundColor: '#e11d48',
+      pointHoverBorderColor: '#FFFFFF',
+      pointHoverBorderWidth: 1.5,
+      fill: true,
+      tension: 0.2
+    }]
   });
 
   const dailyMap = new Map();
@@ -168,7 +237,7 @@ function renderCharts(m, trades) {
 
   renderChart('chart-daily', 'bar', {
     labels: dailyLabels,
-    datasets: [{ label: 'Daily P&L', data: dailyVals, backgroundColor: dailyVals.map((v) => v >= 0 ? '#10b981' : '#f43f5e') }]
+    datasets: [{ label: 'Daily P&L', data: dailyVals, backgroundColor: dailyVals.map((v) => v >= 0 ? '#10b981' : '#f43f5e'), barPercentage: 0.55, categoryPercentage: 0.7 }]
   });
 
   const monthlyLabels = [...monthlyMap.keys()].sort();
@@ -176,7 +245,7 @@ function renderCharts(m, trades) {
 
   renderChart('chart-monthly', 'bar', {
     labels: monthlyLabels,
-    datasets: [{ label: 'Monthly P&L', data: monthlyVals, backgroundColor: monthlyVals.map((v) => v >= 0 ? '#10b981' : '#f43f5e') }]
+    datasets: [{ label: 'Monthly P&L', data: monthlyVals, backgroundColor: monthlyVals.map((v) => v >= 0 ? '#10b981' : '#f43f5e'), barPercentage: 0.55, categoryPercentage: 0.7 }]
   });
 
   renderChart('chart-winloss', 'doughnut', {

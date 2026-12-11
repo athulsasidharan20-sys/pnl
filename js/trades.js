@@ -108,6 +108,7 @@ function renderTable() {
         <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(t.trade_date)}</td>
         <td class="px-4 py-3 font-semibold">${escapeHtml(t.symbol)}</td>
         <td class="px-4 py-3">${escapeHtml(t.direction)}</td>
+        <td class="px-4 py-3 text-center">${Math.max(1, parseInt(t.trade_count, 10) || 1)}</td>
         <td class="px-4 py-3 text-slate-600 dark:text-slate-400">${escapeHtml(acc ? acc.account_name : 'Unknown')}</td>
         <td class="px-4 py-3 text-right font-semibold ${pnlCls}">${formatPnl(t.pnl, currency)}</td>
         <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs font-medium ${badgeCls}">${escapeHtml(t.result)}</span></td>
@@ -146,6 +147,7 @@ function openTradeModal(trade = null) {
   document.getElementById('trade_date').value = trade ? trade.trade_date : new Date().toISOString().slice(0, 10);
   document.getElementById('symbol').value = trade ? trade.symbol : '';
   document.getElementById('direction').value = trade ? trade.direction : 'Buy';
+  document.getElementById('trade_count').value = trade ? Math.max(1, parseInt(trade.trade_count, 10) || 1) : 1;
   document.getElementById('pnl').value = trade ? trade.pnl : '';
   document.getElementById('account_id').value = trade ? trade.account_id : accounts[0].id;
   document.getElementById('notes').value = trade ? (trade.notes || '') : '';
@@ -228,10 +230,10 @@ function setupEvents() {
   });
 
   document.getElementById('export-csv-btn').addEventListener('click', () => {
-    const headers = ['Date', 'Symbol', 'Direction', 'Account', 'Currency', 'PnL', 'Result', 'Notes'];
+    const headers = ['Date', 'Symbol', 'Direction', 'Number of Trades', 'Account', 'Currency', 'PnL', 'Result', 'Notes'];
     const rows = filteredTrades.map((t) => {
       const acc = accountMap.get(t.account_id);
-      return [t.trade_date, t.symbol, t.direction, acc?.account_name || '', acc?.currency || 'USD', t.pnl, t.result, t.notes || ''];
+      return [t.trade_date, t.symbol, t.direction, Math.max(1, parseInt(t.trade_count, 10) || 1), acc?.account_name || '', acc?.currency || 'USD', t.pnl, t.result, t.notes || ''];
     });
     exportToCsv(`tradetrack-trades-${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
   });
@@ -250,12 +252,19 @@ function setupEvents() {
       }
     }
 
+    const tradeCount = parseInt(document.getElementById('trade_count').value, 10);
+    if (!Number.isInteger(tradeCount) || tradeCount < 1) {
+      showToast('Number of Trades must be a positive integer.', 'error');
+      return;
+    }
+
     const tradeData = {
       user_id: currentUser.id,
       account_id: document.getElementById('account_id').value,
       trade_date: document.getElementById('trade_date').value,
       symbol: document.getElementById('symbol').value.trim().toUpperCase(),
       direction: document.getElementById('direction').value,
+      trade_count: tradeCount,
       pnl: Number(document.getElementById('pnl').value),
       notes: document.getElementById('notes').value.trim() || null
     };

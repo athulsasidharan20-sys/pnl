@@ -75,8 +75,9 @@ function renderCalendar() {
         const dStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(dayCounter).padStart(2, '0')}`;
         const dayTrades = byDate.get(dStr) || [];
         const dayPnl = dayTrades.reduce((s, t) => s + Number(t.pnl), 0);
+        const dayCount = dayTrades.reduce((s, t) => s + Math.max(1, parseInt(t.trade_count, 10) || 1), 0);
         weekPnl += dayPnl;
-        weekTrades += dayTrades.length;
+        weekTrades += dayCount;
         weekWins += dayTrades.filter((t) => t.result === 'Win').length;
         weekLosses += dayTrades.filter((t) => t.result === 'Loss').length;
 
@@ -98,7 +99,7 @@ function renderCalendar() {
             ${dayTrades.length > 0 ? `
               <div>
                 <p class="text-xs font-bold truncate ${pnlCls}">${formatPnl(dayPnl, currency)}</p>
-                <p class="text-[11px] text-slate-500">${dayTrades.length} trade${dayTrades.length > 1 ? 's' : ''}</p>
+                <p class="text-[11px] text-slate-500">${dayCount} trade${dayCount > 1 ? 's' : ''}</p>
               </div>
             ` : '<span class="text-[11px] text-slate-400">—</span>'}
           </button>
@@ -129,6 +130,7 @@ function renderCalendar() {
 function openDayModal(dateStr, dayTrades, currency) {
   document.getElementById('day-modal-title').textContent = `Summary for ${dateStr}`;
   const netPnl = dayTrades.reduce((s, t) => s + Number(t.pnl), 0);
+  const totalCount = dayTrades.reduce((s, t) => s + Math.max(1, parseInt(t.trade_count, 10) || 1), 0);
   const wins = dayTrades.filter((t) => t.result === 'Win').length;
   const losses = dayTrades.filter((t) => t.result === 'Loss').length;
   const be = dayTrades.filter((t) => t.result === 'Breakeven').length;
@@ -137,7 +139,7 @@ function openDayModal(dateStr, dayTrades, currency) {
   document.getElementById('day-modal-body').innerHTML = `
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg">
       <div><span class="text-xs text-slate-500">Net P&amp;L</span><p class="font-bold">${formatPnl(netPnl, currency)}</p></div>
-      <div><span class="text-xs text-slate-500">Trades</span><p class="font-bold">${dayTrades.length}</p></div>
+      <div><span class="text-xs text-slate-500">Trades</span><p class="font-bold">${totalCount}</p></div>
       <div><span class="text-xs text-slate-500">W / L / BE</span><p class="font-bold">${wins} / ${losses} / ${be}</p></div>
     </div>
     <div>

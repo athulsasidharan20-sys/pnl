@@ -46,8 +46,18 @@
         <input id="d-stop-win" type="checkbox" class="w-4 h-4 rounded text-blue-600" />
         <span>Stop after winning trade</span>
       </label>
-      <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">Save Discipline Rules</button>
+      <button type="submit" id="save-discipline-btn" class="px-4 py-2 rounded-lg bg-[#1E5ABC] hover:bg-blue-700 text-white font-semibold">Save Discipline Rules</button>
     </form>
+
+    <!-- Custom Discipline Rules List -->
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4 text-sm">
+      <h2 class="font-bold text-base">Custom Discipline Rules</h2>
+      <form id="add-rule-form" class="flex gap-2">
+        <input id="new-rule-text" type="text" required placeholder="e.g. Never trade during high-impact news" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+        <button type="submit" class="px-4 py-2 rounded-lg bg-[#1E5ABC] hover:bg-blue-700 text-white font-semibold">Add Rule</button>
+      </form>
+      <div id="custom-rules-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+    </div>
 
     <!-- Appearance -->
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4 text-sm">

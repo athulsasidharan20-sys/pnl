@@ -65,6 +65,7 @@
               <th class="px-4 py-3">Date</th>
               <th class="px-4 py-3">Pair / Symbol</th>
               <th class="px-4 py-3">Direction</th>
+              <th class="px-4 py-3 text-center">Trades</th>
               <th class="px-4 py-3">Account</th>
               <th class="px-4 py-3 text-right">P&amp;L</th>
               <th class="px-4 py-3">Result</th>
@@ -101,7 +102,7 @@
             <input id="symbol" type="text" required placeholder="e.g. XAUUSD" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm uppercase" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-3">
           <div>
             <label for="direction" class="block text-sm font-medium mb-1">Direction *</label>
             <select id="direction" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm">
@@ -110,8 +111,12 @@
             </select>
           </div>
           <div>
+            <label for="trade_count" class="block text-sm font-medium mb-1">Trades *</label>
+            <input id="trade_count" type="number" min="1" step="1" value="1" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm" />
+          </div>
+          <div>
             <label for="pnl" class="block text-sm font-medium mb-1">Net P&amp;L *</label>
-            <input id="pnl" type="number" step="0.01" required placeholder="150.00 or -75.00" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm" />
+            <input id="pnl" type="number" step="0.01" required placeholder="150.00" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm" />
           </div>
         </div>
         <div>

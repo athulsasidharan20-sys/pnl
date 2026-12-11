@@ -32,19 +32,47 @@ async function loadAllJournals() {
   const { data, error } = await supabase
     .from('daily_journals')
     .select('*')
-    .order('journal_date', { ascending: false })
-    .limit(20);
+    .order('journal_date', { ascending: true });
   if (error) {
     showToast(error.message || 'Failed to load journal history.', 'error');
     return;
   }
   allJournals = data || [];
+  const selectedDate = document.getElementById('journal-date').value;
+  const iconList = document.getElementById('journal-icon-list');
   const hist = document.getElementById('journal-history');
+
   if (allJournals.length === 0) {
+    iconList.innerHTML = '';
     hist.innerHTML = '<p class="py-4 text-slate-500">No journal entries yet.</p>';
     return;
   }
-  hist.innerHTML = allJournals.map((j) => `
+
+  iconList.innerHTML = allJournals.map((j) => {
+    const isSel = j.journal_date === selectedDate;
+    const cls = isSel
+      ? 'bg-[#1E5ABC] text-white border-[#1E5ABC]'
+      : 'bg-[#151C2E] text-slate-300 border-slate-700 hover:border-[#1E5ABC]';
+    return `
+      <button type="button" data-jicon="${j.journal_date}" title="${escapeHtml(j.journal_date)}"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${cls}">
+        <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i>
+        <span>${escapeHtml(j.journal_date)}</span>
+      </button>
+    `;
+  }).join('');
+
+  iconList.querySelectorAll('[data-jicon]').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.getElementById('journal-date').value = b.dataset.jicon;
+      loadForDate(b.dataset.jicon);
+      loadAllJournals();
+    });
+  });
+
+  if (window.lucide) window.lucide.createIcons();
+
+  hist.innerHTML = [...allJournals].reverse().slice(0, 20).map((j) => `
     <div class="py-3 flex items-center justify-between gap-4">
       <div>
         <button type="button" data-jdate="${j.journal_date}" class="font-semibold text-blue-600 hover:underline">${escapeHtml(j.journal_date)}</button>
@@ -66,14 +94,14 @@ async function loadAllJournals() {
 async function loadForDate(dateStr) {
   try {
     const [trRes, jRes] = await Promise.all([
-      supabase.from('trades').select('pnl, result').eq('trade_date', dateStr),
+      supabase.from('trades').select('pnl, result, trade_count').eq('trade_date', dateStr),
       supabase.from('daily_journals').select('*').eq('journal_date', dateStr).maybeSingle()
     ]);
     if (trRes.error) throw trRes.error;
     if (jRes.error) throw jRes.error;
 
     const trades = trRes.data || [];
-    const total = trades.length;
+    const total = trades.reduce((s, t) => s + Math.max(1, parseInt(t.trade_count, 10) || 1), 0);
     const wins = trades.filter((t) => t.result === 'Win').length;
     const losses = trades.filter((t) => t.result === 'Loss').length;
     const be = trades.filter((t) => t.result === 'Breakeven').length;

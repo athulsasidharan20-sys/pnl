@@ -6,8 +6,7 @@
  * @returns {Object} Calculated metrics
  */
 export function calculateMetrics(trades = []) {
-  const totalTrades = trades.length;
-  if (totalTrades === 0) {
+  if (trades.length === 0) {
     return {
       totalTrades: 0,
       wins: 0,
@@ -29,6 +28,7 @@ export function calculateMetrics(trades = []) {
     };
   }
 
+  let totalTrades = 0;
   let wins = 0;
   let losses = 0;
   let breakeven = 0;
@@ -45,6 +45,8 @@ export function calculateMetrics(trades = []) {
 
   for (const t of sorted) {
     const pnl = Number(t.pnl) || 0;
+    const count = Math.max(1, parseInt(t.trade_count, 10) || 1);
+    totalTrades += count;
     if (pnl > 0) {
       wins++;
       grossProfit += pnl;
@@ -59,12 +61,13 @@ export function calculateMetrics(trades = []) {
     dailyMap.set(day, (dailyMap.get(day) || 0) + pnl);
   }
 
+  const totalEntries = sorted.length;
   const netPnl = grossProfit - grossLoss;
-  const winRate = (wins / totalTrades) * 100;
+  const winRate = totalEntries > 0 ? (wins / totalEntries) * 100 : 0;
   const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : 'N/A';
   const averageWin = wins > 0 ? grossProfit / wins : 0;
   const averageLoss = losses > 0 ? grossLoss / losses : 0;
-  const expectancy = netPnl / totalTrades;
+  const expectancy = totalTrades > 0 ? netPnl / totalTrades : 0;
 
   // Cumulative P&L curve & Maximum Drawdown (starts at 0, no initial balance)
   let cumulative = 0;

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | TradeTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script><script src="js/supabase.js"></script><script src="js/auth.js"></script><script src="js/common.js"></script>
+</head>
+<body>
+  <main class="auth-page"><section class="auth-panel">
+    <div class="auth-brand"><div class="brand-mark">T</div><span>TradeTrack</span></div>
+    <h1>Welcome back</h1><p class="subtitle">Sign in to your trading workspace.</p>
+    <form id="loginForm" class="auth-form">
+      <label>Email<input id="email" type="email" autocomplete="email" required></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary-button" type="submit">Sign in</button>
+    </form>
+    <div id="message" class="subtitle"></div>
+    <div class="auth-links"><button id="forgotButton" type="button">Forgot password</button><button type="button" onclick="location.href='signup.html'">Create account</button></div>
+  </section></main>
+  <script>
+    initializeTheme(); redirectAuthenticatedUser();
+    document.getElementById('loginForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) document.getElementById('message').textContent = error.message;
+      else window.location.replace('dashboard.html');
+    });
+    document.getElementById('forgotButton').addEventListener('click', async () => {
+      const email = document.getElementById('email').value.trim();
+      if (!email) return showToast('Enter your email first', 'error');
+      const { error } = await supabase.auth.resetPasswordForEmail(email);
+      showToast(error ? error.message : 'Password reset instructions sent', error ? 'error' : 'success');
+    });
+  </script>
+</body>
+</html>

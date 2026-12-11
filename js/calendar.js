@@ -1,9 +1,7 @@
-import { requireAuth } from './auth.js';
 import { supabase } from './supabase.js';
 import { renderLayout, showToast, escapeHtml } from './common.js';
 import { formatPnl, groupTradesByDate } from './calculations.js';
 
-let currentUser = null;
 let accounts = [];
 let allTrades = [];
 let journalsByDate = new Map();
@@ -11,9 +9,7 @@ let currentYear = new Date().getFullYear();
 let currentMonth = new Date().getMonth();
 
 async function init() {
-  currentUser = await requireAuth();
-  if (!currentUser) return;
-  renderLayout('calendar.html', currentUser.email);
+  renderLayout('calendar.html');
   setupEvents();
   await loadData();
 }

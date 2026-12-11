@@ -1,14 +1,10 @@
-import { requireAuth } from './auth.js';
 import { supabase } from './supabase.js';
-import { renderLayout, showToast, escapeHtml, validateImageFile, getSignedImageUrl } from './common.js';
+import { renderLayout, showToast, escapeHtml, validateImageFile } from './common.js';
 
-let currentUser = null;
 let strategies = [];
 
 async function init() {
-  currentUser = await requireAuth();
-  if (!currentUser) return;
-  renderLayout('strategies.html', currentUser.email);
+  renderLayout('strategies.html');
   setupEvents();
   await loadStrategies();
 }
@@ -118,7 +114,6 @@ function setupEvents() {
     }
 
     const payload = {
-      user_id: currentUser.id,
       name: document.getElementById('s-name').value.trim(),
       category: document.getElementById('s-category').value.trim() || 'Custom',
       description: document.getElementById('s-desc').value.trim() || null,
@@ -144,11 +139,10 @@ function setupEvents() {
       }
 
       for (const file of files) {
-        const path = `${currentUser.id}/${saved.id}/${Date.now()}-${file.name}`;
+        const path = `${saved.id}/${Date.now()}-${file.name}`;
         const { error: upErr } = await supabase.storage.from('strategy-screenshots').upload(path, file, { upsert: true });
         if (upErr) throw upErr;
         const { error: imgErr } = await supabase.from('strategy_images').insert({
-          user_id: currentUser.id,
           strategy_id: saved.id,
           image_path: path
         });

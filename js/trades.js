@@ -1,9 +1,7 @@
-import { requireAuth } from './auth.js';
 import { supabase } from './supabase.js';
 import { renderLayout, showToast, escapeHtml, validateImageFile, getSignedImageUrl, exportToCsv } from './common.js';
 import { formatPnl } from './calculations.js';
 
-let currentUser = null;
 let accounts = [];
 let accountMap = new Map();
 let allTrades = [];
@@ -12,10 +10,8 @@ let currentPage = 1;
 const PAGE_SIZE = 20;
 
 async function init() {
-  currentUser = await requireAuth();
-  if (!currentUser) return;
   const isAdd = new URLSearchParams(window.location.search).get('action') === 'add';
-  renderLayout(isAdd ? 'trades.html?action=add' : 'trades.html', currentUser.email);
+  renderLayout(isAdd ? 'trades.html?action=add' : 'trades.html');
   setupEvents();
   await loadData();
   if (isAdd) openTradeModal(null);
@@ -251,7 +247,6 @@ function setupEvents() {
     }
 
     const tradeData = {
-      user_id: currentUser.id,
       account_id: document.getElementById('account_id').value,
       trade_date: document.getElementById('trade_date').value,
       symbol: document.getElementById('symbol').value.trim().toUpperCase(),
@@ -273,11 +268,10 @@ function setupEvents() {
       }
 
       if (file && savedTrade) {
-        const path = `${currentUser.id}/${savedTrade.id}/${Date.now()}-${file.name}`;
+        const path = `${savedTrade.id}/${Date.now()}-${file.name}`;
         const { error: upErr } = await supabase.storage.from('trade-screenshots').upload(path, file, { upsert: true });
         if (upErr) throw upErr;
         const { error: imgErr } = await supabase.from('trade_images').insert({
-          user_id: currentUser.id,
           trade_id: savedTrade.id,
           image_path: path
         });

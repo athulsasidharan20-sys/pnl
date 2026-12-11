@@ -1,9 +1,8 @@
 -- ============================================================================
--- TradeTrack Master Schema (Reference)
+-- TradeTrack Single-User Master Schema (Reference)
 -- PostgreSQL / Supabase
 -- ============================================================================
 
--- 1. Helper function for updated_at with explicit safe search_path
 CREATE OR REPLACE FUNCTION public.set_updated_at()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -16,37 +15,22 @@ BEGIN
 END;
 $$;
 
--- 2. Profiles table
-CREATE TABLE IF NOT EXISTS public.profiles (
-  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  username TEXT,
-  full_name TEXT,
-  avatar_url TEXT,
-  preferred_currency TEXT NOT NULL DEFAULT 'USD',
-  timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
--- 3. Accounts table
+-- 1. Accounts table
 CREATE TABLE IF NOT EXISTS public.accounts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   account_name TEXT NOT NULL,
   firm_name TEXT,
   account_type TEXT NOT NULL CHECK (account_type IN ('Personal', 'Prop Firm', 'Demo')),
   starting_balance NUMERIC(14,2) NOT NULL DEFAULT 0,
   currency TEXT NOT NULL DEFAULT 'USD',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (id, user_id)
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 4. Trades table (result is GENERATED ALWAYS AS ... STORED)
+-- 2. Trades table (result is GENERATED ALWAYS AS ... STORED)
 CREATE TABLE IF NOT EXISTS public.trades (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  account_id UUID NOT NULL,
+  account_id UUID NOT NULL REFERENCES public.accounts(id) ON DELETE CASCADE,
   trade_date DATE NOT NULL,
   symbol TEXT NOT NULL,
   direction TEXT NOT NULL CHECK (direction IN ('Buy', 'Sell')),
@@ -60,31 +44,20 @@ CREATE TABLE IF NOT EXISTS public.trades (
   ) STORED,
   notes TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (id, user_id),
-  CONSTRAINT fk_trades_account_user
-    FOREIGN KEY (account_id, user_id)
-    REFERENCES public.accounts(id, user_id)
-    ON DELETE CASCADE
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 5. Trade Images table
+-- 3. Trade Images table
 CREATE TABLE IF NOT EXISTS public.trade_images (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  trade_id UUID NOT NULL,
+  trade_id UUID NOT NULL REFERENCES public.trades(id) ON DELETE CASCADE,
   image_path TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT fk_trade_images_trade_user
-    FOREIGN KEY (trade_id, user_id)
-    REFERENCES public.trades(id, user_id)
-    ON DELETE CASCADE
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 6. Strategies table
+-- 4. Strategies table
 CREATE TABLE IF NOT EXISTS public.strategies (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   category TEXT NOT NULL DEFAULT 'Custom',
   description TEXT,
@@ -96,28 +69,21 @@ CREATE TABLE IF NOT EXISTS public.strategies (
   invalidation_conditions TEXT,
   additional_notes TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (id, user_id)
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 7. Strategy Images table
+-- 5. Strategy Images table
 CREATE TABLE IF NOT EXISTS public.strategy_images (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  strategy_id UUID NOT NULL,
+  strategy_id UUID NOT NULL REFERENCES public.strategies(id) ON DELETE CASCADE,
   image_path TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT fk_strategy_images_strategy_user
-    FOREIGN KEY (strategy_id, user_id)
-    REFERENCES public.strategies(id, user_id)
-    ON DELETE CASCADE
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 8. Daily Journals table
+-- 6. Daily Journals table
 CREATE TABLE IF NOT EXISTS public.daily_journals (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  journal_date DATE NOT NULL,
+  journal_date DATE NOT NULL UNIQUE,
   mood TEXT CHECK (mood IN ('Focused', 'Confident', 'Fearful', 'Impatient', 'Frustrated')),
   daily_reflection TEXT,
   what_went_well TEXT,
@@ -127,15 +93,13 @@ CREATE TABLE IF NOT EXISTS public.daily_journals (
   followed_trading_plan BOOLEAN DEFAULT FALSE,
   discipline_checklist JSONB NOT NULL DEFAULT '[]'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (user_id, journal_date)
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 9. Daily Summaries table (Optional)
+-- 7. Daily Summaries table (Optional)
 CREATE TABLE IF NOT EXISTS public.daily_summaries (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  account_id UUID NOT NULL,
+  account_id UUID NOT NULL REFERENCES public.accounts(id) ON DELETE CASCADE,
   summary_date DATE NOT NULL,
   total_trades INTEGER NOT NULL DEFAULT 0,
   wins INTEGER NOT NULL DEFAULT 0,
@@ -145,17 +109,12 @@ CREATE TABLE IF NOT EXISTS public.daily_summaries (
   notes TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (account_id, summary_date),
-  CONSTRAINT fk_daily_summaries_account_user
-    FOREIGN KEY (account_id, user_id)
-    REFERENCES public.accounts(id, user_id)
-    ON DELETE CASCADE
+  UNIQUE (account_id, summary_date)
 );
 
--- 10. User Settings table
+-- 8. User Settings table
 CREATE TABLE IF NOT EXISTS public.user_settings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
   max_trades_per_day INTEGER,
   max_daily_loss NUMERIC(14,2),
   daily_profit_target NUMERIC(14,2),

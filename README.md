@@ -27,8 +27,11 @@ Run [verify_schema.sql](sql/verify_schema.sql) in the Supabase SQL Editor to con
 ## 6. Storage Setup
 The migration creates two private buckets (`trade-screenshots` and `strategy-screenshots`) with a 5 MB limit and `image/jpeg`, `image/png`, `image/webp` MIME restrictions, protected by user-scoped RLS policies (`{user_id}/...`).
 
-## 7. Authentication Setup
-Supabase Auth handles Signup, Login, Logout, Session persistence, and Password Reset. A `handle_new_user()` trigger automatically provisions `profiles` and `user_settings` rows.
+## 7. Single-User Access & Security
+Authentication has been removed for single-user operation.
+- **Local Development:** Run via VS Code Live Server (`index.html` redirects directly to `dashboard.html`).
+- **Public Deployment Warning:** Publicly deploying this app without an external access-control layer (such as **Cloudflare Access** or IP allowlisting) is **not safe**, because the Supabase publishable key in `js/config.js` does not provide private access on its own.
+- **Storage:** `trade-screenshots` and `strategy-screenshots` remain private (`public = false`).
 
 ## 8. Local Preview Using Live Server
 1. Open the project folder in VS Code.

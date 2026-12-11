@@ -83,7 +83,6 @@ function updateDashboard() {
   }
 
   const currency = currencies[0] || 'USD';
-  const startingBalance = selectedAccounts.reduce((s, a) => s + Number(a.starting_balance || 0), 0);
 
   const filtered = allTrades.filter((t) => {
     if (accId !== 'all' && t.account_id !== accId) return false;
@@ -92,9 +91,9 @@ function updateDashboard() {
     return true;
   });
 
-  const m = calculateMetrics(filtered, startingBalance);
+  const m = calculateMetrics(filtered);
   renderCards(m, currency);
-  renderCharts(m, filtered, currency);
+  renderCharts(m, filtered);
 }
 
 function renderCards(m, currency) {
@@ -131,9 +130,20 @@ function renderChart(id, type, data, options = {}) {
 }
 
 function renderCharts(m, trades) {
+  const emptyBox = document.getElementById('charts-empty');
+  const gridBox = document.getElementById('charts-grid');
+  if (trades.length === 0) {
+    emptyBox.classList.remove('hidden');
+    gridBox.classList.add('hidden');
+    Object.values(charts).forEach((c) => c?.destroy());
+    return;
+  }
+  emptyBox.classList.add('hidden');
+  gridBox.classList.remove('hidden');
+
   renderChart('chart-equity', 'line', {
     labels: m.equityCurve.map((p) => p.date),
-    datasets: [{ label: 'Equity', data: m.equityCurve.map((p) => p.equity), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.1)', fill: true, tension: 0.25 }]
+    datasets: [{ label: 'Cumulative P&L', data: m.equityCurve.map((p) => p.equity), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.1)', fill: true, tension: 0.25 }]
   });
 
   renderChart('chart-drawdown', 'line', {
@@ -142,13 +152,27 @@ function renderCharts(m, trades) {
   });
 
   const dailyMap = new Map();
-  for (const t of trades) dailyMap.set(t.trade_date, (dailyMap.get(t.trade_date) || 0) + Number(t.pnl));
+  const monthlyMap = new Map();
+  for (const t of trades) {
+    const pnl = Number(t.pnl) || 0;
+    dailyMap.set(t.trade_date, (dailyMap.get(t.trade_date) || 0) + pnl);
+    const ym = t.trade_date.slice(0, 7);
+    monthlyMap.set(ym, (monthlyMap.get(ym) || 0) + pnl);
+  }
   const dailyLabels = [...dailyMap.keys()].sort();
   const dailyVals = dailyLabels.map((d) => dailyMap.get(d));
 
   renderChart('chart-daily', 'bar', {
     labels: dailyLabels,
     datasets: [{ label: 'Daily P&L', data: dailyVals, backgroundColor: dailyVals.map((v) => v >= 0 ? '#10b981' : '#f43f5e') }]
+  });
+
+  const monthlyLabels = [...monthlyMap.keys()].sort();
+  const monthlyVals = monthlyLabels.map((ym) => monthlyMap.get(ym));
+
+  renderChart('chart-monthly', 'bar', {
+    labels: monthlyLabels,
+    datasets: [{ label: 'Monthly P&L', data: monthlyVals, backgroundColor: monthlyVals.map((v) => v >= 0 ? '#10b981' : '#f43f5e') }]
   });
 
   renderChart('chart-winloss', 'doughnut', {

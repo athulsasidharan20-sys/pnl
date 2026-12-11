@@ -3,10 +3,9 @@
 /**
  * Compute all core trading performance metrics from an array of trade records.
  * @param {Array} trades - Array of trade objects with `pnl`, `trade_date`, `result`
- * @param {number} startingBalance - Starting balance for equity curve & drawdown
  * @returns {Object} Calculated metrics
  */
-export function calculateMetrics(trades = [], startingBalance = 0) {
+export function calculateMetrics(trades = []) {
   const totalTrades = trades.length;
   if (totalTrades === 0) {
     return {
@@ -67,9 +66,9 @@ export function calculateMetrics(trades = [], startingBalance = 0) {
   const averageLoss = losses > 0 ? grossLoss / losses : 0;
   const expectancy = netPnl / totalTrades;
 
-  // Equity curve & Maximum Drawdown (monetary peak-to-trough)
-  let cumulative = Number(startingBalance) || 0;
-  let peak = cumulative;
+  // Cumulative P&L curve & Maximum Drawdown (starts at 0, no initial balance)
+  let cumulative = 0;
+  let peak = 0;
   let maxDrawdown = 0;
   const equityCurve = [];
   const drawdownCurve = [];

@@ -1,6 +1,6 @@
 import { supabase } from './supabase.js';
 import { renderLayout, showToast, escapeHtml } from './common.js';
-import { formatCurrency, formatPnl } from './calculations.js';
+import { formatPnl } from './calculations.js';
 
 let accounts = [];
 let tradesByAccount = new Map();
@@ -48,7 +48,6 @@ function renderAccounts() {
 
   grid.innerHTML = accounts.map((acc) => {
     const stats = tradesByAccount.get(acc.id) || { pnl: 0, count: 0 };
-    const currentBalance = Number(acc.starting_balance) + stats.pnl;
     const pnlCls = stats.pnl > 0 ? 'text-emerald-500' : stats.pnl < 0 ? 'text-rose-500' : 'text-slate-500';
 
     return `
@@ -70,8 +69,8 @@ function renderAccounts() {
         </div>
         <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-sm">
           <div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Current Balance</p>
-            <p class="font-bold text-base">${formatCurrency(currentBalance, acc.currency)}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Currency</p>
+            <p class="font-bold text-base">${escapeHtml(acc.currency)}</p>
           </div>
           <div>
             <p class="text-xs text-slate-500 dark:text-slate-400">Net P&amp;L (${stats.count} trades)</p>
@@ -98,7 +97,6 @@ function openModal(acc = null) {
   document.getElementById('firm_name').value = acc ? (acc.firm_name || '') : '';
   document.getElementById('account_type').value = acc ? acc.account_type : 'Personal';
   document.getElementById('currency').value = acc ? acc.currency : 'USD';
-  document.getElementById('starting_balance').value = acc ? acc.starting_balance : '';
   document.getElementById('modal-title').textContent = acc ? 'Edit Trading Account' : 'Add Trading Account';
   document.getElementById('account-modal').classList.remove('hidden');
 }
@@ -131,8 +129,7 @@ function setupEvents() {
       account_name: document.getElementById('account_name').value.trim(),
       firm_name: document.getElementById('firm_name').value.trim() || null,
       account_type: document.getElementById('account_type').value,
-      currency: document.getElementById('currency').value,
-      starting_balance: Number(document.getElementById('starting_balance').value)
+      currency: document.getElementById('currency').value
     };
 
     try {

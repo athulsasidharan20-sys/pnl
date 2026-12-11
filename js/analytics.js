@@ -38,10 +38,9 @@ function renderAnalytics() {
   const accId = document.getElementById('analytics-account').value;
   const selectedAccounts = accId === 'all' ? accounts : accounts.filter((a) => a.id === accId);
   const currency = selectedAccounts[0]?.currency || 'USD';
-  const startingBalance = selectedAccounts.reduce((s, a) => s + Number(a.starting_balance || 0), 0);
   const trades = accId === 'all' ? allTrades : allTrades.filter((t) => t.account_id === accId);
 
-  const m = calculateMetrics(trades, startingBalance);
+  const m = calculateMetrics(trades);
 
   const items = [
     ['Net P&L', formatPnl(m.netPnl, currency)],
